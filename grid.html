@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+  <title>Committee Data Grid | VirgoDigital</title>
+  <meta name="description" content="Mobile-first committee attendance data grid with calendar view, quick pay, and member profiles."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="grid.css"/>
+</head>
+<body>
+
+  <!-- ===== WATERMARK ===== -->
+  <div class="watermark" aria-hidden="true">
+    Virgodigital &amp; PrintLink Collaboration
+  </div>
+
+  <!-- ===== SIDEBAR OVERLAY (mobile) ===== -->
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <h2 class="sidebar-title">Member Profiles</h2>
+      <button class="sidebar-close" onclick="closeSidebar()" aria-label="Close sidebar">✕</button>
+    </div>
+
+    <div class="sidebar-search">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="sidebarSearch" placeholder="Search members…" oninput="filterSidebar()" autocomplete="off"/>
+    </div>
+
+    <!-- Member Profile Cards -->
+    <div class="sidebar-members" id="sidebarMembers"></div>
+
+    <!-- Selected Profile Detail -->
+    <div class="profile-detail" id="profileDetail" style="display:none">
+      <button class="back-btn" onclick="closeProfile()">← Back to list</button>
+      <div class="profile-avatar-lg" id="detailAvatar"></div>
+      <h3 class="profile-name-lg" id="detailName"></h3>
+      <p class="profile-role-lg" id="detailRole"></p>
+      <div class="profile-stats-grid" id="detailStats"></div>
+      <div class="profile-history-title">Payment History</div>
+      <div class="profile-history" id="detailHistory"></div>
+      <button class="btn btn-primary btn-full" onclick="quickMarkFromProfile()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+        Mark Paid Today
+      </button>
+    </div>
+  </aside>
+
+  <!-- ===== MAIN WRAPPER ===== -->
+  <div class="app-wrapper">
+
+    <!-- ===== TOP HEADER ===== -->
+    <header class="top-header" id="topHeader">
+      <div class="header-row">
+        <!-- Brand -->
+        <div class="brand">
+          <button class="menu-btn" id="menuBtn" onclick="openSidebar()" aria-label="Open member profiles">
+            <span></span><span></span><span></span>
+          </button>
+          <div class="brand-info">
+            <span class="brand-title">CommitteeOS</span>
+            <span class="brand-sub">Data Grid</span>
+          </div>
+        </div>
+
+        <!-- Cycle Progress (header) -->
+        <div class="cycle-pill" id="cyclePill">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span id="cycleDayLabel">Day 1 of 30</span>
+        </div>
+
+        <!-- Actions -->
+        <div class="header-actions">
+          <button class="icon-btn" onclick="toggleFilter()" title="Filter" id="filterToggleBtn">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+          </button>
+          <button class="icon-btn" onclick="exportData()" title="Export">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </button>
+          <button class="btn-add" onclick="openAddModal()">+ Add</button>
+        </div>
+      </div>
+
+      <!-- Main Search Bar -->
+      <div class="main-search-wrap">
+        <svg class="search-icon-main" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="mainSearch" class="main-search" placeholder="Search by name, committee, or phone…" oninput="filterGrid()" autocomplete="off"/>
+        <button class="search-clear" id="searchClear" onclick="clearSearch()" style="display:none">✕</button>
+      </div>
+
+      <!-- Filter Bar (collapsible) -->
+      <div class="filter-bar" id="filterBar">
+        <div class="filter-chips">
+          <button class="chip active" onclick="setFilter('all', this)">All</button>
+          <button class="chip" onclick="setFilter('paid', this)">✓ Paid</button>
+          <button class="chip" onclick="setFilter('pending', this)">⏳ Pending</button>
+          <button class="chip" onclick="setFilter('defaulter', this)">⚠ Defaulter</button>
+          <button class="chip" onclick="setFilter('partial', this)">◑ Partial</button>
+        </div>
+        <select class="filter-select" id="committeeFilter" onchange="filterGrid()">
+          <option value="">All Committees</option>
+          <option value="Gold Committee A">Gold A</option>
+          <option value="Silver Committee B">Silver B</option>
+          <option value="Standard C">Standard C</option>
+          <option value="Elite Gold I">Elite Gold</option>
+        </select>
+      </div>
+
+      <!-- 30-Day Cycle Progress Bar -->
+      <div class="cycle-bar-wrap">
+        <div class="cycle-bar-labels">
+          <span class="cycle-lbl">30-Day Collection Cycle</span>
+          <span class="cycle-pct" id="cyclePct">0%</span>
+        </div>
+        <div class="cycle-track">
+          <div class="cycle-fill" id="cycleFill"></div>
+          <div class="cycle-thumb" id="cycleThumb"></div>
+        </div>
+        <div class="cycle-dates">
+          <span id="cycleStart">May 1</span>
+          <span id="cycleToday" class="cycle-today-lbl">Today</span>
+          <span id="cycleEnd">May 30</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===== SUMMARY PILLS ===== -->
+    <div class="summary-row" id="summaryRow">
+      <div class="sum-pill sum-gold">
+        <span class="sum-val" id="sumTotal">0</span>
+        <span class="sum-lbl">Total</span>
+      </div>
+      <div class="sum-pill sum-green">
+        <span class="sum-val" id="sumPaid">0</span>
+        <span class="sum-lbl">Paid</span>
+      </div>
+      <div class="sum-pill sum-red">
+        <span class="sum-val" id="sumDefaulters">0</span>
+        <span class="sum-lbl">Defaulters</span>
+      </div>
+      <div class="sum-pill sum-blue">
+        <span class="sum-val" id="sumAmount">Rs. 0</span>
+        <span class="sum-lbl">Collected</span>
+      </div>
+    </div>
+
+    <!-- ===== GRID CONTENT ===== -->
+    <main class="grid-content" id="gridContent">
+
+      <!-- Calendar Header (Desktop) -->
+      <div class="cal-header-row" id="calHeaderRow">
+        <div class="cal-member-col">Member</div>
+        <div class="cal-days-col" id="calDaysHeader">
+          <!-- JS will fill 30 day numbers -->
+        </div>
+        <div class="cal-action-col">Action</div>
+      </div>
+
+      <!-- Member Rows -->
+      <div class="member-rows" id="memberRows">
+        <!-- JS renders cards here -->
+      </div>
+
+      <!-- Empty State -->
+      <div class="empty-state" id="emptyState" style="display:none">
+        <div class="empty-icon">🔍</div>
+        <p>No members found matching your search.</p>
+        <button class="btn btn-outline" onclick="clearSearch()">Clear Search</button>
+      </div>
+    </main>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="grid-footer">
+      <span>Powered by <strong>M Israr</strong> · CEO, PrintLink</span>
+      <span class="footer-collab">Virgodigital × PrintLink</span>
+    </footer>
+  </div>
+
+  <!-- ===== ADD MEMBER MODAL ===== -->
+  <div class="modal-overlay" id="addModal" onclick="closeModal('addModal')">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <button class="modal-close" onclick="closeModal('addModal')">✕</button>
+      <h2 class="modal-title">Add New Member</h2>
+      <div class="form-stack" id="addForm">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" class="form-input" id="newName" placeholder="e.g. Ahmad Raza"/>
+        </div>
+        <div class="form-group">
+          <label>Committee</label>
+          <select class="form-input" id="newCommittee">
+            <option>Gold Committee A</option>
+            <option>Silver Committee B</option>
+            <option>Standard C</option>
+            <option>Elite Gold I</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Phone</label>
+          <input type="tel" class="form-input" id="newPhone" placeholder="03xx-xxxxxxx"/>
+        </div>
+        <div class="form-group">
+          <label>Monthly Amount (Rs.)</label>
+          <input type="number" class="form-input" id="newAmount" placeholder="10000"/>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closeModal('addModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="addMember()">Add Member</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== QUICK PAY MODAL ===== -->
+  <div class="modal-overlay" id="payModal" onclick="closeModal('payModal')">
+    <div class="modal-box pay-modal-box" onclick="event.stopPropagation()">
+      <button class="modal-close" onclick="closeModal('payModal')">✕</button>
+      <div class="pay-header">
+        <div class="pay-avatar" id="payAvatar"></div>
+        <div>
+          <h3 class="pay-name" id="payName"></h3>
+          <p class="pay-committee" id="payCommittee"></p>
+        </div>
+      </div>
+      <div class="pay-amount-display">
+        <span class="pay-amount-lbl">Amount Due</span>
+        <span class="pay-amount-val" id="payAmountVal">Rs. 0</span>
+      </div>
+      <div class="pay-options">
+        <button class="pay-opt active" onclick="selectPayOpt(this,'full')" id="optFull">Full Payment</button>
+        <button class="pay-opt" onclick="selectPayOpt(this,'partial')" id="optPartial">Partial</button>
+        <button class="pay-opt" onclick="selectPayOpt(this,'waive')" id="optWaive">Waive</button>
+      </div>
+      <div class="partial-input" id="partialInput" style="display:none">
+        <label>Enter Amount (Rs.)</label>
+        <input type="number" class="form-input" id="partialAmount" placeholder="Enter amount…"/>
+      </div>
+      <div class="pay-note">
+        <input type="text" class="form-input" id="payNote" placeholder="Optional note…"/>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="confirmPayment()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+        Confirm Payment
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="grid.js"></script>
+</body>
+</html>
